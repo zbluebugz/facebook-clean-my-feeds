@@ -2390,6 +2390,24 @@ const masterKeyWords = {
         VARS.tempStyleSheetCode += temp;
     }
 
+    function addReelControlsCSS() {
+        // Facebook reapplies its own mute setting on play and seek. Keep its
+        // speaker button in the first player control, regardless of language.
+        if (!VARS.Options.REELS_CONTROLS || !CSS.supports('selector(video::-webkit-media-controls-mute-button)')) {
+            return;
+        }
+        const reel = `video[${rvAtt}][controls]:not(:fullscreen)`;
+        const overlay = '[data-instancekey]';
+        const soundControls = '> [role="group"] > :first-child';
+        const speaker = 'span > [role="button"][aria-label] > [role="img"][aria-label]';
+        const withSpeaker = `${reel}:has(+ ${overlay} ${soundControls} ${speaker})`;
+
+        // Leave the rest of the overlay hidden so the timeline stays clickable.
+        addToSS(`${withSpeaker} + ${overlay}`, 'display: block !important; visibility: hidden;');
+        addToSS(`${withSpeaker} + ${overlay} ${soundControls}`, 'visibility: visible;');
+        addToSS(`${withSpeaker}::-webkit-media-controls-mute-button`, 'display: none !important;');
+    }
+
     // -- various CSS
     function addCSS() {
         // - CSS styles for hiding or highlighting the selected posts / element
@@ -2707,6 +2725,8 @@ const masterKeyWords = {
             `.${VARS.iconNewWindowClass} svg`,
             'position: absolute; top: -13.5px; stroke: rgb(101, 103, 107);'
         );
+
+        addReelControlsCSS();
 
         // - save & apply the CSS
         elStylesheet.appendChild(document.createTextNode(VARS.tempStyleSheetCode));
